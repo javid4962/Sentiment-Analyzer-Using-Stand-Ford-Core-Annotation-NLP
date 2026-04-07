@@ -33,18 +33,18 @@ The UI is bundled inside the Spring Boot application, so there is no separate fr
 
 ```mermaid
 flowchart LR
-    A[Browser UI / API Client] --> B[Spring Boot REST App]
-    B --> C[Request Validation]
-    C --> D[Stanford CoreNLP Sentence Splitter]
-    D --> E[Sentence-Level SST-5 Predictor]
-    E --> F[Weighted Summary Builder]
-    F --> G[/api/sentiment Response]
+    A["Browser UI / API Client"] --> B["Spring Boot REST App"]
+    B --> C["Request Validation"]
+    C --> D["Stanford CoreNLP Sentence Splitter"]
+    D --> E["Sentence-Level SST-5 Predictor"]
+    E --> F["Weighted Summary Builder"]
+    F --> G["/api/sentiment response"]
 
-    B --> H[/api/sentiment/model]
+    B --> H["/api/sentiment/model"]
 
-    I[(Bundled Model Artifact)]
-    J[(Bundled SST-5 Dataset Splits)]
-    K[Training CLI]
+    I[("Bundled Model Artifact")]
+    J[("Bundled SST-5 Dataset Splits")]
+    K["Training CLI"]
 
     J --> K
     K --> I
