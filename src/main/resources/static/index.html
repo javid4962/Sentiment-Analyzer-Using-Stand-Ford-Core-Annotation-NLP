@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentiment Analyzer | SST-5 Realtime Model</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    <script>
+        (function () {
+            try {
+                var savedTheme = localStorage.getItem("sentiment-analyzer-theme");
+                var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+                var theme = savedTheme === "dark" || savedTheme === "light" ? savedTheme : (prefersDark ? "dark" : "light");
+                document.documentElement.setAttribute("data-theme", theme);
+            } catch (error) {
+                document.documentElement.setAttribute("data-theme", "light");
+            }
+        })();
+    </script>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body data-tone="neutral">
+<div class="ambient ambient-left"></div>
+<div class="ambient ambient-right"></div>
+
+<main class="shell">
+    <header class="topbar">
+        <div class="brand-block">
+            <div class="brand-mark">SA</div>
+            <div class="brand-copy">
+                <span class="brand-kicker">Sentiment Intelligence Workspace</span>
+                <strong>SST-5 Realtime Analyzer</strong>
+            </div>
+        </div>
+
+        <div class="topbar-tools">
+            <div class="topbar-pills">
+                <span class="topbar-pill">Full-Width Layout</span>
+                <span class="topbar-pill">HTML, CSS, JavaScript</span>
+                <span class="topbar-pill live-pill">SST-5 Trained Model</span>
+            </div>
+            <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch color theme">
+                <span class="theme-toggle-dot" aria-hidden="true"></span>
+                <span id="theme-toggle-label">Light mode</span>
+            </button>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="hero-copy">
+            <p class="eyebrow">Java Full-Stack NLP Project</p>
+            <h1>Sentiment Analyzer using Stanford CoreNLP + SST-5</h1>
+            <p class="lede">
+                Explore how user feedback feels sentence by sentence. Paste product reviews, support transcripts, or social comments and get a realtime response powered by a Spring Boot API, CoreNLP sentence splitting, and a trained SST-5 classifier.
+            </p>
+
+            <div class="legend">
+                <span class="legend-pill very-negative">Very negative</span>
+                <span class="legend-pill negative">Negative</span>
+                <span class="legend-pill neutral">Neutral</span>
+                <span class="legend-pill positive">Positive</span>
+                <span class="legend-pill very-positive">Very positive</span>
+            </div>
+
+            <div class="hero-metrics">
+                <article class="hero-metric">
+                    <span>Frontend stack</span>
+                    <strong>HTML + CSS + JavaScript</strong>
+                </article>
+                <article class="hero-metric">
+                    <span>Model</span>
+                    <strong>Trained SST-5 Naive Bayes</strong>
+                </article>
+                <article class="hero-metric">
+                    <span>Output</span>
+                    <strong>Confidence, latency, and raw JSON</strong>
+                </article>
+            </div>
+        </div>
+
+        <aside class="hero-card">
+            <p class="card-label">Interaction flow</p>
+            <ol class="hero-list">
+                <li>Paste text or load one of the built-in samples.</li>
+                <li>Press Analyze or use Ctrl/Cmd + Enter.</li>
+                <li>Inspect the sentiment meter, sentence cards, and history.</li>
+            </ol>
+
+            <div class="hero-note">
+                <span class="note-dot"></span>
+                <p>The page mood shifts with the detected sentiment so users can feel the tone immediately while still seeing model confidence and sentence-level detail.</p>
+            </div>
+        </aside>
+    </section>
+
+    <section class="insight-strip">
+        <article class="strip-card">
+            <span class="strip-label">Deployment</span>
+            <strong>Single Spring Boot artifact</strong>
+            <p>Frontend, API, CoreNLP sentence splitting, and the trained classifier ship together in one application.</p>
+        </article>
+        <article class="strip-card">
+            <span class="strip-label">Best For</span>
+            <strong>Reviews, feedback, support notes</strong>
+            <p>Designed for text that needs a quick but structured sentiment readout.</p>
+        </article>
+        <article class="strip-card">
+            <span class="strip-label">User Experience</span>
+            <strong>Live metrics and realtime inference</strong>
+            <p>Writers get instant reading stats before they submit anything, then low-latency sentiment results after they do.</p>
+        </article>
+        <article class="strip-card">
+            <span class="strip-label">Output Style</span>
+            <strong>Visual summary plus model metadata</strong>
+            <p>Business users and developers can inspect tone, confidence, latency, and raw JSON in the same workspace.</p>
+        </article>
+    </section>
+
+    <section class="workspace">
+        <form id="analyzer-form" class="panel input-panel">
+            <div class="panel-head">
+                <div>
+                    <p class="card-label">Input Text</p>
+                    <h2>Analyze sentiment in real time</h2>
+                </div>
+                <span id="char-count" class="metric">0 / 4000</span>
+            </div>
+
+            <label class="sr-only" for="text-input">Text to analyze</label>
+            <textarea id="text-input" name="text" maxlength="4000" placeholder="Example: The interface looks stunning, but checkout was slow and the payment retry failed twice."></textarea>
+
+            <div class="input-metrics">
+                <article class="mini-metric">
+                    <span>Words</span>
+                    <strong id="word-count">0</strong>
+                </article>
+                <article class="mini-metric">
+                    <span>Sentences</span>
+                    <strong id="sentence-estimate">0</strong>
+                </article>
+                <article class="mini-metric">
+                    <span>Reading time</span>
+                    <strong id="reading-time">0 sec</strong>
+                </article>
+                <article class="mini-metric">
+                    <span>Status</span>
+                    <strong id="input-state">Waiting</strong>
+                </article>
+            </div>
+
+            <div class="samples">
+                <button type="button" class="sample-chip" data-sample="This launch is outstanding. The onboarding flow feels polished and fast. I would absolutely recommend it to my team.">Positive sample</button>
+                <button type="button" class="sample-chip" data-sample="The dashboard looks okay, but reports load too slowly. Support was helpful, although the billing issue still is not resolved.">Mixed sample</button>
+                <button type="button" class="sample-chip" data-sample="This update is frustrating. The app crashes during checkout, the filters are broken, and the latest patch made things worse.">Negative sample</button>
+            </div>
+
+            <div class="actions">
+                <div class="button-row">
+                    <button id="analyze-button" type="submit">Analyze Text</button>
+                    <button id="clear-button" type="button" class="secondary-button">Clear</button>
+                    <button id="surprise-button" type="button" class="ghost-button">Load Sample</button>
+                </div>
+                <p id="status-message" class="status" data-state="idle">Ready for analysis with the SST-5 model.</p>
+            </div>
+
+            <p class="shortcut-note">Tip: press Ctrl + Enter on Windows/Linux or Cmd + Enter on macOS to analyze instantly.</p>
+        </form>
+
+        <section class="panel output-panel" id="results-panel">
+            <div class="panel-head">
+                <div>
+                    <p class="card-label">Analysis Output</p>
+                    <h2>Sentiment snapshot</h2>
+                </div>
+                <span id="result-badge" class="result-badge neutral">Waiting</span>
+            </div>
+
+            <div id="empty-state" class="empty-state">
+                <div class="empty-illustration" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <h3 id="empty-title">No analysis yet</h3>
+                <p id="empty-copy">Submit text to unlock the sentiment meter, confidence score, sentence insights, recent history, and raw API response.</p>
+            </div>
+
+            <div id="results-content" class="results-content hidden">
+                <div class="result-top-grid">
+                    <article class="meter-card">
+                        <p class="score-label">Sentiment meter</p>
+                        <div id="meter-ring" class="meter-ring neutral" style="--meter-value: 50;">
+                            <div class="meter-core">
+                                <span id="meter-score">0.00</span>
+                                <small>Normalized</small>
+                            </div>
+                        </div>
+                        <p id="meter-caption" class="score-copy">Balanced tone with no strong directional pull.</p>
+                    </article>
+
+                    <article class="summary-card">
+                        <div class="summary-head">
+                            <div>
+                                <p class="score-label">Narrative summary</p>
+                                <h3 id="overall-label">Neutral</h3>
+                            </div>
+                            <span id="analysis-time" class="metric subtle">Not analyzed yet</span>
+                        </div>
+                        <p id="analysis-summary" class="summary-copy">Weighted from every sentence in the input using the trained SST-5 model.</p>
+                        <div class="toolbar">
+                            <button id="copy-summary-button" type="button" class="secondary-button small-button">Copy summary</button>
+                            <button id="toggle-json-button" type="button" class="ghost-button small-button">View JSON</button>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="score-grid">
+                    <article class="score-card">
+                        <p class="score-label">Average score</p>
+                        <h3 id="average-score">0.00</h3>
+                        <p class="score-copy">Scale: 0 very negative to 4 very positive</p>
+                    </article>
+                    <article class="score-card">
+                        <p class="score-label">Sentence count</p>
+                        <h3 id="sentence-count">0</h3>
+                        <p class="score-copy">Each sentence is analyzed independently before weighting.</p>
+                    </article>
+                    <article class="score-card">
+                        <p class="score-label">Strongest signal</p>
+                        <h3 id="dominant-signal">Neutral</h3>
+                        <p id="dominant-signal-detail" class="score-copy">Run an analysis to identify the sentence with the strongest emotional pull and its model confidence.</p>
+                    </article>
+                </div>
+
+                <div class="view-switch" role="tablist" aria-label="Results views">
+                    <button type="button" class="view-tab active" data-view="insights">Insights</button>
+                    <button type="button" class="view-tab" data-view="json">Raw JSON</button>
+                    <button type="button" class="view-tab" data-view="history">Recent</button>
+                </div>
+
+                <div id="insights-view" class="result-view">
+                    <div class="distribution">
+                        <div class="distribution-head">
+                            <h3>Label distribution</h3>
+                            <span id="distribution-caption">0 sentences</span>
+                        </div>
+                        <div id="breakdown" class="breakdown"></div>
+                    </div>
+
+                    <div>
+                        <div class="distribution-head">
+                            <h3>Sentence insights</h3>
+                            <span>Hover and compare sentence intensity</span>
+                        </div>
+                        <div id="sentence-list" class="sentence-list"></div>
+                    </div>
+                </div>
+
+                <pre id="json-view" class="result-view json-view hidden"></pre>
+
+                <div id="history-view" class="result-view hidden">
+                    <div class="distribution-head">
+                        <h3>Recent analyses</h3>
+                        <span>Saved only in this browser</span>
+                    </div>
+                    <div id="history-list" class="history-list"></div>
+                </div>
+            </div>
+        </section>
+    </section>
+</main>
+
+<script src="/app.js"></script>
+</body>
+</html>
